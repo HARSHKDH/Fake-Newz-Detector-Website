@@ -1,11 +1,5 @@
 {
   "dependencies": {
     "@realitydefender/realitydefender": "^0.1.16"
-  },
-  "devDependencies": {
-    "pytest": "^8.0.0"
-  },
-  "scripts": {
-    "test": "pytest -q"
   }
 }
