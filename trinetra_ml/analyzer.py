@@ -71,18 +71,8 @@ CLAIM_THRESHOLD = 400
 
 
 async def fetch_url_content(url: str) -> str:
-    """Fetch and clean article text from a URL."""
-    try:
-        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
-            resp = await client.get(url, headers={
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-            })
-            resp.raise_for_status()
-            text: str = str(re.sub(r'<[^>]+>', ' ', resp.text))
-            text = str(re.sub(r'\s+', ' ', text)).strip()
-            return text[:8000]
-    except Exception as e:
-        return f"Could not fetch URL content: {str(e)}"
+    from trinetra_ml.public_url import fetch_public_article
+    return await asyncio.to_thread(fetch_public_article, url)
 
 
 def _detect_mode(text: str) -> str:
@@ -224,11 +214,8 @@ Respond ONLY with valid JSON:
 
 # Model priority: lite first (highest free quota), then flash, then 2.5
 # gemini-2.0-flash-lite: 1500 RPD free  |  gemini-2.0-flash: 200 RPD free
-_GEMINI_MODELS = [
-    'gemini-2.0-flash-lite',
-    'gemini-2.0-flash',
-    'gemini-2.5-flash',
-]
+_GEMINI_MODELS = [os.getenv('GEMINI_MODEL', 'gemini-2.5-flash-lite')]
+
 _MAX_QUOTA_WAIT = 3  # seconds between model retries on 429
 
 
@@ -514,6 +501,8 @@ async def analyze_content(text: str | None = None, url: str | None = None) -> di
         return_exceptions=False,
     )
 
+    if '_mode' not in gemini_result or gemini_result.get('reasoning','').startswith('Gemini AI temporarily unavailable'):
+        raise RuntimeError('AI analysis unavailable.')
     gemini_score = gemini_result.get('trust_score', 50)
     composite    = compute_composite_score(gemini_score, domain, hf, fc, news, rd, mode=mode)
     verdict, verdict_label = score_to_verdict(composite)

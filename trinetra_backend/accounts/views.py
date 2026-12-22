@@ -72,6 +72,8 @@ class GoogleAuthView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        if not idinfo.get('email_verified'):
+            return Response({'error': 'Google email must be verified.'}, status=400)
         google_id = idinfo['sub']
         email = idinfo.get('email', '')
         full_name = idinfo.get('name', '')
@@ -87,6 +89,8 @@ class GoogleAuthView(APIView):
             }
         )
 
+        if not user.is_active or (user.google_id and user.google_id != google_id):
+            return Response({'error': 'Account unavailable.'}, status=403)
         if not created and not user.google_id:
             user.google_id = google_id
             user.save(update_fields=['google_id'])
@@ -114,7 +118,13 @@ class UserProfileView(APIView):
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-import random
+import secrets
+from rest_framework.throttling import AnonRateThrottle
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+
+class ResetThrottle(AnonRateThrottle):
+    scope = "reset"
 from django.core.mail import send_mail
 from django.utils import timezone
 from datetime import timedelta
@@ -122,6 +132,7 @@ from .models import OTPVerification
 
 class ForgotPasswordView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ResetThrottle]
 
     def post(self, request):
         email = request.data.get('email')
@@ -135,7 +146,7 @@ class ForgotPasswordView(APIView):
             return Response({'message': 'If an account exists with this email, an OTP has been sent.'}, status=status.HTTP_200_OK)
 
         # Generate 6 digit OTP
-        otp_code = f"{random.randint(100000, 999999)}"
+        otp_code = f"{secrets.randbelow(900000) + 100000}"
 
         # Delete existing OTPs for user
         OTPVerification.objects.filter(user=user).delete()
@@ -164,7 +175,7 @@ class ForgotPasswordView(APIView):
             )
         except Exception as e:
             return Response(
-                {'error': f'Failed to send email: {str(e)}'},
+                {'error': 'Email delivery unavailable. Please retry later.'},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -173,6 +184,7 @@ class ForgotPasswordView(APIView):
 
 class VerifyOTPView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ResetThrottle]
 
     def post(self, request):
         email = request.data.get('email')
@@ -198,6 +210,7 @@ class VerifyOTPView(APIView):
 
 class ResetPasswordView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ResetThrottle]
 
     def post(self, request):
         email = request.data.get('email')
@@ -217,6 +230,10 @@ class ResetPasswordView(APIView):
                 return Response({'error': 'OTP has expired.'}, status=status.HTTP_400_BAD_REQUEST)
 
             # Update password
+            try:
+                validate_password(new_password, user)
+            except ValidationError as exc:
+                return Response({'error': ' '.join(exc.messages)}, status=400)
             user.set_password(new_password)
             user.save()
 

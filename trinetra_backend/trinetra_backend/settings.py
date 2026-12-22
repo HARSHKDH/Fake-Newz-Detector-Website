@@ -125,3 +125,21 @@ EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='').replace(' ', '')
 DEFAULT_FROM_EMAIL = config('EMAIL_HOST_USER', default='noreply@trinetra.com')
 EMAIL_TIMEOUT = 10
 
+
+# Production deployment: single same-origin service, managed PostgreSQL.
+import os
+import dj_database_url
+if os.getenv('RENDER'):
+    DEBUG = False
+    SECRET_KEY = os.environ['SECRET_KEY']
+    ALLOWED_HOSTS = [os.environ['RENDER_EXTERNAL_HOSTNAME']]
+    CSRF_TRUSTED_ORIGINS = ['https://' + os.environ['RENDER_EXTERNAL_HOSTNAME']]
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    DATABASES = {'default': dj_database_url.parse(os.environ['DATABASE_URL'], conn_max_age=0)}
+    MIDDLEWARE.insert(2, 'whitenoise.middleware.WhiteNoiseMiddleware')
+    EMAIL_BACKEND = 'trinetra_backend.email_backend.BrevoBackend'
+    DEFAULT_FROM_EMAIL = os.getenv('EMAIL_FROM', '')
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+REST_FRAMEWORK['DEFAULT_THROTTLE_RATES'] = {'auth': '10/min', 'reset': '5/min'}

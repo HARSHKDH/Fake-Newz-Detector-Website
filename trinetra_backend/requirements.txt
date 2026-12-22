@@ -5,3 +5,7 @@ django-cors-headers
 google-auth
 requests
 python-decouple
+
+dj-database-url>=2.3,<4
+psycopg[binary]>=3.2,<4
+whitenoise>=6.8,<7

@@ -119,7 +119,14 @@ async def analyze(request: AnalyzeRequest):
     if not request.text and not request.url:
         raise HTTPException(status_code=422, detail="Provide either 'text' or 'url'.")
 
-    result = await analyze_content(text=request.text, url=request.url)
+    if len(request.text or '') > 20000 or len(request.url or '') > 2048:
+        raise HTTPException(413, 'Input too large.')
+    try:
+        result = await analyze_content(text=request.text, url=request.url)
+    except ValueError:
+        raise HTTPException(422, 'Unable to retrieve a public article URL.')
+    except RuntimeError:
+        raise HTTPException(503, 'AI analysis is unavailable; verify provider configuration or retry later.')
     return result
 
 
@@ -138,7 +145,7 @@ async def analyze_image(file: UploadFile = File(...)):
         raise HTTPException(status_code=422, detail="Unsupported file type. Upload a JPG, PNG, WebP or GIF.")
 
     MAX_BYTES = 8 * 1024 * 1024  # 8 MB
-    image_bytes = await file.read()
+    image_bytes = await file.read(MAX_BYTES + 1)
     if len(image_bytes) > MAX_BYTES:
         raise HTTPException(status_code=413, detail="Image too large. Maximum size is 8 MB.")
 
@@ -148,7 +155,7 @@ async def analyze_image(file: UploadFile = File(...)):
     # ── Step 1: OCR via Gemini Vision ─────────────────────────────────────────
     try:
         genai.configure(api_key=GEMINI_API_KEY)
-        model = genai.GenerativeModel('gemini-2.0-flash')
+        model = genai.GenerativeModel(os.getenv('GEMINI_MODEL', 'gemini-2.5-flash-lite'))
         img_b64 = base64.b64encode(image_bytes).decode()
         ocr_prompt = (
             "Extract ALL visible text from this image exactly as it appears. "
@@ -161,7 +168,7 @@ async def analyze_image(file: UploadFile = File(...)):
         ])
         extracted_text = response.text.strip() if response.text else ''
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Gemini Vision OCR failed: {str(e)[:200]}")
+        raise HTTPException(status_code=502, detail="Gemini Vision OCR unavailable. Please retry later.")
 
     if not extracted_text or len(extracted_text) < 10:
         raise HTTPException(

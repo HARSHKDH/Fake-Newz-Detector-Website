@@ -7,7 +7,7 @@ const api = axios.create({
 })
 
 const mlApi = axios.create({
-  baseURL: 'http://127.0.0.1:8001',
+  baseURL: '/ml',
   timeout: 120000,   // 2 minutes — Gemini AI calls can take 30-60s
   headers: { 'Content-Type': 'application/json' },
 })
@@ -64,6 +64,11 @@ api.interceptors.response.use(
   }
 )
 
+mlApi.interceptors.request.use((config) => {
+  const token = localStorage.getItem('access_token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
 export { api, mlApi }
 export default api
 
