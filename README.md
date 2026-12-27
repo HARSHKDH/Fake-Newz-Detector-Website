@@ -8,7 +8,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-ML_Engine-009688?style=for-the-badge&logo=fastapi)
 ![Gemini](https://img.shields.io/badge/Google-Gemini_AI-4285F4?style=for-the-badge&logo=google)
 
-**A multi-source, AI-powered platform that verifies news credibility using 5 parallel intelligence engines.**
+**A multi-source, AI-powered platform that assesses news credibility using multiple signals.**
 
 </div>
 
@@ -35,7 +35,7 @@
 
 **Trinetra** (meaning "three eyes" in Sanskrit) is a full-stack fake news detection platform that analyses news articles, claims, and images using a multi-source AI verification pipeline. It does NOT rely on a single model — instead it queries **5 independent intelligence sources simultaneously** and computes a weighted composite Trust Score (0–100).
 
-> **Key Insight:** No single AI model can be trusted alone. Trinetra cross-references Gemini AI, HuggingFace NLP, Google Fact Check, NewsAPI corroboration, and AI-content detection to produce a robust, explainable verdict.
+> **Key Insight:** No single AI model can be trusted alone. Trinetra cross-references Gemini AI, HuggingFace NLP, Google Fact Check, NewsAPI corroboration, and AI-content detection to produce an explainable, advisory score.
 
 ---
 
@@ -518,7 +518,7 @@ For time-sensitive claims (cricket captaincy, political leaders, world records),
 ### 1. Clone the Repository
 ```bash
 git clone https://github.com/HARSHKDH/Fake-Newz-Detector-Website.git
-cd "Fake Newz"
+cd Fake-Newz-Detector-Website
 ```
 
 ### 2. Setup Django Backend
@@ -581,10 +581,16 @@ VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id
 
 ## 👨‍💻 Author
 
-**Harsh Khan** — [GitHub](https://github.com/HARSHKDH)
+**Harsh Khandelwal** — [GitHub](https://github.com/HARSHKDH)
 
 ---
 
 <div align="center">
   <i>Built with ❤️ to fight misinformation</i>
 </div>
+
+## Interpretation and verification
+
+The composite Trust Score is an AI-assisted assessment, not a definitive truth label. Provider availability, stale information, incomplete coverage and model errors can affect the result. Verify claims against primary sources before sharing or acting on them.
+
+For a local smoke check, start all three services using the setup above, open the frontend, and submit a harmless public claim or article. Check which sources actually returned data before interpreting the score. Run `npm run build` in `trinetra_frontend` to verify the frontend bundle.
