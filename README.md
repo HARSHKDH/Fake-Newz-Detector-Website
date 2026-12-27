@@ -12,6 +12,26 @@
 
 </div>
 
+## Quick review
+
+[![CI](https://github.com/HARSHKDH/Fake-Newz-Detector-Website/actions/workflows/ci.yml/badge.svg)](https://github.com/HARSHKDH/Fake-Newz-Detector-Website/actions/workflows/ci.yml) · [Workflow results and preview artifacts](https://github.com/HARSHKDH/Fake-Newz-Detector-Website/actions/workflows/ci.yml) · [Author portfolio](https://harshkdh.github.io/)
+
+**Verification:** ML service pytest suite and frontend production build.
+
+**Demo scope:** Frontend preview only; credibility analysis requires configured services. When a preview job succeeds, its screenshot is available under the workflow run’s Artifacts section.
+
+### Reproduce locally
+
+Requirements: Node.js 22 + Python 3.11. Run from the repository root; see the detailed setup below for environment variables and backend configuration.
+
+```bash
+cd trinetra_frontend
+npm ci
+npm run build
+npm run dev
+```
+
+
 ---
 
 ## 📌 Table of Contents
