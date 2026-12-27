@@ -20,6 +20,12 @@
 
 **Demo scope:** Frontend preview only; credibility analysis requires configured services. When a preview job succeeds, its screenshot is available under the workflow run’s Artifacts section.
 
+### Application screenshot
+
+![Trinetra sign-in screen](docs/screenshots/trinetra.jpg)
+
+Actual browser capture from [this CI run](https://github.com/HARSHKDH/Fake-Newz-Detector-Website/actions/runs/52137292288). This captures the frontend, not a live news analysis result.
+
 ### Reproduce locally
 
 Requirements: Node.js 22 + Python 3.11. Run from the repository root; see the detailed setup below for environment variables and backend configuration.
