@@ -1,0 +1,34 @@
+# EditorConfig - https://editorconfig.org
+#
+# Keeps indentation and line endings consistent for every contributor,
+# regardless of editor or operating system. These settings mirror the
+# styles this repository already uses:
+#
+#   * Python (trinetra_ml/, trinetra_backend/)   -> 4-space indents
+#   * JS/JSX, CSS, HTML, JSON, YAML, Markdown    -> 2-space indents
+#     (trinetra_frontend/, package.json, .github/workflows/)
+#
+# Support is built into VS Code, JetBrains IDEs (2019.1+) and GitHub's
+# web editor; other editors may need the EditorConfig plugin.
+
+# Top-most EditorConfig file for this repository.
+root = true
+
+# Defaults for every file.
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Python sources use 4-space indentation (PEP 8), matching the existing
+# trinetra_ml/ and trinetra_backend/ code.
+[*.py]
+indent_size = 4
+
+# Markdown: two trailing spaces are a meaningful hard line break, so
+# trailing whitespace must be preserved (README.md, CONTRIBUTING.md).
+[*.md]
+trim_trailing_whitespace = false
